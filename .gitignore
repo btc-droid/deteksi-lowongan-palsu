@@ -1,0 +1,9 @@
+# tidak perlu diunggah
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# artefak pengujian lokal
+_test/
+screenshots/

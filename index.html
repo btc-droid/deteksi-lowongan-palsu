@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Detektor Lowongan Kerja Palsu</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --bg:#0b0e13;
+    --bg-2:#0e131a;
+    --surface:#141a23;
+    --surface-2:#19212c;
+    --surface-3:#1f2836;
+    --border:#25303f;
+    --border-soft:#1c242f;
+    --text:#e8edf4;
+    --muted:#8d9bb0;
+    --dim:#6a788d;
+    --accent:#4d8dff;
+    --accent-soft:rgba(77,141,255,.14);
+    --danger:#ff5f6d;
+    --high:#ff8f45;
+    --warn:#ffc247;
+    --ok:#3ddc84;
+    --radius:16px;
+    --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(77,141,255,.10), transparent 60%),
+      radial-gradient(700px 420px at 92% 0%, rgba(56,224,196,.07), transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:22px 30px 18px;
+    border-bottom:1px solid var(--border-soft);
+    background:linear-gradient(180deg,rgba(20,26,35,.86),rgba(11,14,19,.2));
+    backdrop-filter:blur(8px);
+    position:sticky;top:0;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:44px;height:44px;flex:0 0 44px;border-radius:13px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,#1d3358,#12233c);
+    border:1px solid #2b4468;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px -10px #000;
+  }
+  .logo svg{width:23px;height:23px}
+  .brand h1{font-size:16.5px;margin:0;letter-spacing:.2px;font-weight:650}
+  .brand p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;color:#a8d8c8;
+    background:rgba(61,220,132,.08);
+    border:1px solid rgba(61,220,132,.22);
+    padding:7px 13px;border-radius:999px;white-space:nowrap;
+  }
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1360px;margin:0 auto;padding:24px 30px 60px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:20px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+  .card{
+    background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    scroll-margin-top:96px;
+  }
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:15px 18px;border-bottom:1px solid var(--border-soft);
+  }
+  .card-head h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:.3px;text-transform:uppercase;color:#c3cede}
+  .card-head .hint{font-size:12px;color:var(--dim)}
+  .card-body{padding:18px}
+
+  /* ---------- Input ---------- */
+  textarea{
+    width:100%;min-height:268px;resize:vertical;
+    background:#0c1118;color:#dfe7f1;
+    border:1px solid var(--border);border-radius:12px;
+    padding:15px 16px;font-family:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+    font-size:13px;line-height:1.7;
+    outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  textarea::placeholder{color:#57657a}
+  textarea:focus{border-color:#35558a;box-shadow:0 0 0 3px rgba(77,141,255,.12)}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;font-size:12px;color:var(--dim)}
+  .meta-row > span:first-child{white-space:nowrap}
+  .meta-row .warn-txt{color:var(--warn);display:none;text-align:right}
+  .meta-row .warn-txt.on{display:block}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{
+    font-size:12px;color:#b9c6d8;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:999px;
+    padding:6px 12px;cursor:pointer;transition:.16s;
+  }
+  .chip:hover{background:var(--surface-3);border-color:#33415a;color:#e3ebf6}
+  .chip b{color:#7f8ea6;font-weight:600}
+
+  .actions{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .btn{
+    font-family:inherit;font-size:13.5px;font-weight:600;
+    border-radius:11px;padding:11px 20px;cursor:pointer;
+    border:1px solid transparent;transition:.16s;white-space:nowrap;
+  }
+  .btn-primary{
+    background:linear-gradient(180deg,#4d8dff,#346fe0);
+    color:#fff;box-shadow:0 10px 22px -14px #4d8dff, inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:transparent;border-color:var(--border);color:#b3c0d3}
+  .btn-ghost:hover{background:var(--surface-2);color:#e5ecf6}
+  .spacer{flex:1}
+
+  /* ---------- Kontak terstruktur ---------- */
+  .contact-box{margin-top:16px;border:1px solid var(--border);border-radius:12px;background:#0e141c;overflow:hidden}
+  .contact-toggle{
+    width:100%;display:flex;align-items:center;gap:10px;
+    background:transparent;border:0;padding:11px 13px;cursor:pointer;
+    font-family:inherit;text-align:left;color:#c3cede;
+  }
+  .contact-toggle:hover{background:rgba(255,255,255,.02)}
+  .ct-label{font-size:12.5px;font-weight:600}
+  .ct-sub{font-size:11.5px;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ct-chev{flex:0 0 auto;transition:transform .2s;opacity:.7}
+  .contact-toggle[aria-expanded="true"] .ct-chev{transform:rotate(180deg)}
+  .contact-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 13px 14px}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.3px}
+  .field input{
+    width:100%;background:#0a0f16;color:#dfe7f1;
+    border:1px solid var(--border);border-radius:9px;
+    padding:9px 11px;font-size:12.5px;font-family:"Cascadia Code",Consolas,monospace;
+    outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  .field input::placeholder{color:#4e5b6e;font-family:inherit}
+  .field input:focus{border-color:#35558a;box-shadow:0 0 0 3px rgba(77,141,255,.12)}
+  .contact-note{grid-column:1/-1;font-size:11px;color:var(--dim);line-height:1.5;margin:0}
+
+  /* ---------- Verifikasi kontak (hasil) ---------- */
+  .id-list{list-style:none;margin:0;padding:4px 0 10px}
+  .id-row{display:flex;gap:11px;padding:12px 18px;border-top:1px solid var(--border-soft);align-items:flex-start}
+  .id-row:first-child{border-top:0}
+  .id-badge{
+    font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    padding:4px 8px;border-radius:6px;flex:0 0 auto;margin-top:1px;white-space:nowrap;
+    min-width:88px;text-align:center;
+  }
+  .id-badge.ok{color:#3ddc84;background:rgba(61,220,132,.09);border:1px solid rgba(61,220,132,.24)}
+  .id-badge.warn{color:#ffc247;background:rgba(255,194,71,.09);border:1px solid rgba(255,194,71,.24)}
+  .id-badge.bad{color:#ff5f6d;background:rgba(255,95,109,.09);border:1px solid rgba(255,95,109,.24)}
+  .id-badge.none{color:#8d9bb0;background:#19212c;border:1px solid var(--border)}
+  .id-body{min-width:0;flex:1}
+  .id-body .lbl{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+  .id-body .val{font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;color:#e2eaf4;overflow-wrap:anywhere;line-height:1.55}
+  .id-body .det{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .id-body .det em{font-style:normal;color:#7e8da4}
+
+  /* ---------- Tab mode ---------- */
+  .tabs{
+    display:inline-flex;gap:4px;padding:4px;margin-bottom:15px;
+    background:#0b1017;border:1px solid var(--border-soft);border-radius:11px;
+  }
+  .tab{
+    font-family:inherit;font-size:12.5px;font-weight:600;color:#8d9bb0;
+    background:transparent;border:0;padding:7px 16px;border-radius:8px;cursor:pointer;transition:.16s;
+  }
+  .tab:hover{color:#cfdae8}
+  .tab.active{background:#1c2534;color:#e9eff7;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 10px -6px #000}
+
+  /* ---------- Batch input ---------- */
+  .batch-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+  .file-btn{
+    display:inline-flex;align-items:center;font-size:12px;color:#b9c6d8;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:7px 12px;transition:.16s;
+  }
+  .file-btn:hover{background:var(--surface-3);border-color:#33415a;color:#e3ebf6}
+  .batch-hint{font-size:11.5px;color:var(--dim)}
+  .batch-hint code{background:#0b1017;border:1px solid var(--border-soft);border-radius:4px;padding:1px 6px;font-size:11px;color:#9db0c8;font-family:"Cascadia Code",Consolas,monospace}
+
+  .from-batch{
+    display:flex;align-items:center;gap:9px;font-size:12px;color:#a9c4ea;
+    background:rgba(77,141,255,.07);border:1px solid rgba(77,141,255,.22);
+    border-radius:9px;padding:8px 12px;margin-bottom:12px;
+  }
+  .from-batch button{
+    margin-left:auto;background:transparent;border:0;color:#7fb0ff;
+    font-family:inherit;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;
+  }
+
+  /* ---------- Batch results ---------- */
+  .batch-section{margin-top:20px}
+  .batch-head-right{display:flex;align-items:center;gap:10px}
+  .btn-xs{padding:5px 11px;font-size:11.5px;border-radius:7px}
+
+  .batch-summary{display:flex;gap:1px;background:var(--border-soft);border-top:1px solid var(--border-soft)}
+  .bs{background:var(--surface);padding:14px 12px;flex:1;text-align:center;min-width:0}
+  .bs b{display:block;font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+  .bs span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+  .bs.t-bahaya b{color:var(--danger)}
+  .bs.t-tinggi b{color:var(--high)}
+  .bs.t-waspada b{color:var(--warn)}
+  .bs.t-low b{color:var(--ok)}
+
+  .table-wrap{overflow-x:auto}
+  .batch-table{width:100%;border-collapse:collapse;min-width:760px}
+  .batch-table th{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--dim);
+    font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);
+    background:#111822;white-space:nowrap;
+  }
+  .batch-table td{padding:11px 14px;border-bottom:1px solid var(--border-soft);font-size:12.8px;color:#c6d2e2;vertical-align:middle}
+  .batch-table tr.row{cursor:pointer;transition:background .15s}
+  .batch-table tr.row:hover{background:#161f2b}
+  .batch-table tr.row:last-child td{border-bottom:0}
+  .b-num{color:#5f6d82;font-variant-numeric:tabular-nums;font-size:12px}
+  .b-snip{max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d3dded}
+  .b-top{font-size:12px;color:#8d9bb0;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .score-cell{display:flex;align-items:center;gap:9px}
+  .score-num{font-weight:700;font-size:14px;min-width:24px;font-variant-numeric:tabular-nums}
+  .score-track{width:46px;height:5px;border-radius:99px;background:#1d2634;overflow:hidden;flex:0 0 46px}
+  .score-fill{display:block;height:100%;border-radius:99px}
+  .vbadge{
+    font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    padding:4px 8px;border-radius:5px;white-space:nowrap;
+  }
+  .vbadge.v-low{color:#3ddc84;background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.24)}
+  .vbadge.v-waspada{color:#ffc247;background:rgba(255,194,71,.1);border:1px solid rgba(255,194,71,.24)}
+  .vbadge.v-tinggi{color:#ff8f45;background:rgba(255,143,69,.1);border:1px solid rgba(255,143,69,.24)}
+  .vbadge.v-bahaya{color:#ff5f6d;background:rgba(255,95,109,.1);border:1px solid rgba(255,95,109,.24)}
+  .batch-foot{font-size:11.5px;color:var(--dim);padding:12px 16px;border-top:1px solid var(--border-soft);background:#101720}
+
+  /* ---------- Score ---------- */
+  .score-wrap{display:flex;gap:22px;align-items:center;padding:20px 18px 6px}
+  .gauge-box{position:relative;width:148px;height:148px;flex:0 0 148px}
+  .gauge{width:148px;height:148px;transform:rotate(-90deg)}
+  .gauge circle{fill:none;stroke-linecap:round}
+  .gauge .track{stroke:#1d2634;stroke-width:11}
+  .gauge .fill{stroke:var(--g,var(--ok));stroke-width:11;stroke-dasharray:364.4;stroke-dashoffset:364.4;transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.2,1),stroke .4s}
+  .gauge-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:0;
+  }
+  .gauge-num{font-size:34px;font-weight:750;letter-spacing:-1px;line-height:1;color:var(--g,var(--ok))}
+  .gauge-num small{font-size:13px;font-weight:600;color:var(--dim);letter-spacing:0}
+  .gauge-cap{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-top:5px}
+
+  .verdict{min-width:0;flex:1}
+  .verdict .tag{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;
+    color:var(--g,var(--ok));
+    background:color-mix(in srgb,var(--g,var(--ok)) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--g,var(--ok)) 30%,transparent);
+  }
+  .verdict h3{margin:11px 0 6px;font-size:19px;line-height:1.3;font-weight:680}
+  .verdict p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border-soft);margin-top:16px;border-top:1px solid var(--border-soft)}
+  .stat{background:var(--surface);padding:13px 14px;text-align:center}
+  .stat b{display:block;font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .stat span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+  .stat.crit b{color:var(--danger)}
+  .stat.pos b{color:var(--ok)}
+
+  /* ---------- Category bars ---------- */
+  .bars{display:flex;flex-direction:column;gap:13px;padding:18px}
+  .bar-row{font-size:12.5px}
+  .bar-top{display:flex;justify-content:space-between;margin-bottom:6px;color:#aab7c9}
+  .bar-top em{font-style:normal;color:var(--dim);font-size:11.5px}
+  .bar-track{height:7px;background:#1a2230;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.9,.2,1)}
+
+  /* ---------- Findings ---------- */
+  .findings{list-style:none;margin:0;padding:6px 0 0}
+  .finding{padding:15px 18px;border-top:1px solid var(--border-soft)}
+  .finding:first-child{border-top:0}
+  .f-head{display:flex;align-items:flex-start;gap:10px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:6px;background:var(--dim)}
+  .sev-critical .dot{background:var(--danger);box-shadow:0 0 0 3px rgba(255,95,109,.14)}
+  .sev-high .dot{background:var(--high);box-shadow:0 0 0 3px rgba(255,143,69,.13)}
+  .sev-medium .dot{background:var(--warn);box-shadow:0 0 0 3px rgba(255,194,71,.12)}
+  .sev-low .dot{background:#6f7d92;box-shadow:0 0 0 3px rgba(111,125,146,.12)}
+  .f-head h4{margin:0;font-size:14px;font-weight:620;flex:1;line-height:1.45;color:#e9eff7}
+  .f-weight{
+    font-size:11px;font-weight:700;color:#93a3ba;background:var(--surface-3);
+    border-radius:6px;padding:2px 7px;flex:0 0 auto;
+  }
+  .f-cat{
+    display:inline-block;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;
+    color:#7e8da4;margin:7px 0 0 19px;
+  }
+  .f-why{margin:7px 0 0 19px;font-size:12.8px;color:var(--muted);line-height:1.6}
+  .f-ev{
+    margin:9px 0 0 19px;font-size:12px;color:#cbd6e6;
+    background:#0d131b;border:1px solid var(--border-soft);border-left:2px solid #3d4c62;
+    border-radius:8px;padding:7px 10px;
+    font-family:"Cascadia Code",Consolas,monospace;
+    word-break:break-word;
+  }
+  .f-fix{margin:8px 0 0 19px;font-size:12.5px;color:#8fa4c0;line-height:1.55}
+  .f-fix b{color:#a9c4ea;font-weight:600}
+
+  /* ---------- Positives ---------- */
+  .pos-list{list-style:none;margin:0;padding:8px 18px 16px}
+  .pos-list li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:13px;color:#a9b8cb}
+  .pos-list li svg{flex:0 0 15px;margin-top:2px}
+  .pos-list li b{color:#d7e6dc;font-weight:600}
+
+  /* ---------- Highlight preview ---------- */
+  .preview{
+    white-space:pre-wrap;word-break:break-word;
+    font-family:"Cascadia Code",Consolas,monospace;font-size:12.7px;line-height:1.85;
+    color:#b7c4d6;max-height:330px;overflow:auto;
+    background:#0c1118;border:1px solid var(--border-soft);border-radius:12px;padding:15px;
+  }
+  .preview mark{
+    background:rgba(255,95,109,.16);
+    color:#ffc9cd;border-radius:4px;padding:1px 3px;
+    box-shadow:inset 0 -1px 0 rgba(255,95,109,.45);
+  }
+  .legend{display:flex;gap:16px;font-size:11.5px;color:var(--dim);flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:16px;height:9px;border-radius:3px;background:rgba(255,95,109,.22);border-bottom:1px solid rgba(255,95,109,.5);display:inline-block}
+
+  /* ---------- Guide ---------- */
+  .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--border-soft)}
+  .step{background:var(--surface);padding:18px}
+  .step .n{
+    width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+    font-size:12px;font-weight:700;color:#9dc0ff;background:var(--accent-soft);
+    border:1px solid rgba(77,141,255,.25);margin-bottom:10px;
+  }
+  .step h4{margin:0 0 5px;font-size:13.5px;font-weight:620}
+  .step p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* ---------- Empty state ---------- */
+  .empty{padding:44px 24px;text-align:center;color:var(--dim)}
+  .empty svg{opacity:.5;margin-bottom:12px}
+  .empty p{margin:0;font-size:13px}
+  .empty p b{color:#93a3ba;font-weight:600}
+
+  /* ---------- Footer ---------- */
+  footer{
+    max-width:1360px;margin:0 auto;padding:0 30px 44px;
+    font-size:12px;color:var(--dim);line-height:1.7;
+  }
+  footer .note{
+    border:1px dashed var(--border);border-radius:12px;padding:14px 16px;
+    background:rgba(255,194,71,.03);
+  }
+  footer .note b{color:#c9b98f}
+
+  .fade-in{animation:fade .45s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  @media (max-width:1020px){
+    .grid{grid-template-columns:1fr}
+    .topbar{padding:16px 18px}
+    .wrap{padding:18px 18px 40px}
+    footer{padding:0 18px 34px}
+  }
+  @media (max-width:560px){
+    .brand p{display:none}
+    .brand h1{font-size:14px;line-height:1.3}
+    .pill{display:none}
+    .score-wrap{flex-direction:column;text-align:center}
+    .verdict{text-align:center}
+    .actions{flex-wrap:wrap}
+    .btn{flex:1}
+    .card{scroll-margin-top:78px}
+    .card-head{flex-wrap:wrap;row-gap:6px}
+    .card-head h2{font-size:12px}
+    .legend{font-size:11px}
+    .batch-summary{flex-wrap:wrap}
+    .bs{flex:1 1 33%;min-width:90px;padding:11px 8px}
+    .bs b{font-size:19px}
+    /* tabel batch: sembunyikan kolom sekunder agar skor & tingkat langsung terlihat */
+    .batch-table{min-width:0}
+    .batch-table th:nth-child(5), .batch-table td:nth-child(5),
+    .batch-table th:nth-child(6), .batch-table td:nth-child(6){display:none}
+    .batch-table th, .batch-table td{padding:10px 8px}
+    .b-snip{max-width:110px}
+    .score-track{display:none}
+    .vbadge{font-size:9.5px;padding:3px 6px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .topbar,.actions,.chips,.guide,footer .note{display:none}
+    .card{box-shadow:none;border-color:#ccc;background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7fb0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v5.5c0 4.6-3 8.2-7 9.5-4-1.3-7-4.9-7-9.5V6l7-3z"/>
+        <path d="M9.2 12.2l2 2 3.6-4"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Detektor Lowongan Kerja Palsu</h1>
+      <p>Analisis teks lowongan dan ukur risiko penipuan dalam hitungan detik</p>
+    </div>
+  </div>
+  <span class="pill"><i></i> Rule-based · 100% offline</span>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- ============ KOLOM KIRI ============ -->
+    <div class="col">
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Teks Lowongan</h2>
+          <span class="hint">Tempel dari WhatsApp, Instagram, atau portal lowongan</span>
+        </div>
+        <div class="card-body">
+          <div class="tabs" role="tablist" aria-label="Mode analisis">
+            <button class="tab active" id="tabSingle" data-mode="single" role="tab" aria-selected="true">Satu lowongan</button>
+            <button class="tab" id="tabBatch" data-mode="batch" role="tab" aria-selected="false">Banyak sekaligus</button>
+          </div>
+
+          <div id="paneSingle">
+            <div class="from-batch" id="fromBatch" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+              <span id="fromBatchText">Menampilkan hasil dari daftar</span>
+              <button type="button" id="backToBatch">Kembali ke daftar</button>
+            </div>
+
+            <textarea id="input" spellcheck="false" placeholder="Tempel isi lowongan di sini…
+
+Contoh:
+LOWONGAN ADMIN ONLINE
+Gaji 15 juta/bulan, kerja dari rumah cukup pakai HP.
+Tanpa pengalaman, tanpa interview, langsung diterima.
+Daftar: transfer biaya administrasi Rp150.000 ke rekening BRI 1234..."></textarea>
+
+            <div class="meta-row">
+              <span><span id="charCount">0</span> karakter · <span id="wordCount">0</span> kata</span>
+              <span class="warn-txt" id="warnTxt">Teks terlalu pendek — hasil bisa kurang akurat</span>
+            </div>
+
+            <div class="contact-box">
+              <button type="button" class="contact-toggle" id="contactToggle" aria-expanded="false" aria-controls="contactFields">
+                <span class="ct-label">Verifikasi kontak</span>
+                <span class="ct-sub">opsional — perusahaan, email, telepon, situs</span>
+                <svg class="ct-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="contact-fields" id="contactFields" hidden>
+                <div class="field">
+                  <label for="fCompany">Nama perusahaan</label>
+                  <input id="fCompany" type="text" placeholder="PT Sinar Nusantara Teknologi" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="fEmail">Email / domain</label>
+                  <input id="fEmail" type="text" placeholder="rekrutmen@perusahaan.co.id" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="fPhone">Nomor telepon</label>
+                  <input id="fPhone" type="text" placeholder="021 555 1234" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="fWebsite">Situs web</label>
+                  <input id="fWebsite" type="text" placeholder="https://perusahaan.co.id" autocomplete="off">
+                </div>
+                <p class="contact-note">Kosongkan saja bila tidak tahu — sistem mencoba mendeteksi otomatis dari teks lowongan.</p>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span style="font-size:12px;color:var(--dim);align-self:center;margin-right:2px">Coba contoh:</span>
+              <button class="chip" data-sample="fake"><b>●</b> Lowongan palsu</button>
+              <button class="chip" data-sample="gray"><b>●</b> Abu-abu</button>
+              <button class="chip" data-sample="safe"><b>●</b> Lowongan asli</button>
+              <button class="chip" data-sample="trap"><b>●</b> Domain tiruan</button>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="analyzeBtn">Analisis Sekarang</button>
+              <button class="btn btn-ghost" id="clearBtn">Bersihkan</button>
+              <span class="spacer"></span>
+              <button class="btn btn-ghost" id="exportBtn" disabled>Unduh Laporan</button>
+            </div>
+          </div>
+
+          <div id="paneBatch" hidden>
+            <div class="batch-bar">
+              <label class="file-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                Impor file .txt / .csv
+                <input type="file" id="fileInput" accept=".txt,.csv,.md,text/plain,text/csv" hidden>
+              </label>
+              <span class="batch-hint">Pisahkan tiap lowongan dengan <code>---</code></span>
+              <button class="chip" id="batchSample" type="button" style="margin-left:auto">Isi contoh</button>
+            </div>
+
+            <textarea id="batchInput" spellcheck="false" placeholder="Tempel banyak lowongan sekaligus, pisahkan dengan ---
+
+LOWONGAN ADMIN ONLINE
+Gaji 15 juta/bulan, tanpa interview, langsung diterima...
+
+---
+
+PT Sinar Nusantara Teknologi membuka lowongan staf administrasi
+Penempatan: Jl. Gatot Subroto No. 88, Jakarta
+Proses seleksi: screening CV, tes tertulis, wawancara HRD...
+
+---
+
+(staf admin) Kirim CV ke hrd@linkedln.com ..."></textarea>
+
+            <div class="meta-row">
+              <span><span id="batchCount">0</span> lowongan terdeteksi</span>
+              <span class="warn-txt" id="batchWarn">Maksimal 50 lowongan sekali jalan — sisanya dipotong</span>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="batchRun">Analisis Semua</button>
+              <button class="btn btn-ghost" id="batchClear">Bersihkan</button>
+              <span class="spacer"></span>
+              <button class="btn btn-ghost" id="batchExport" disabled>Unduh CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="previewCard" hidden>
+        <div class="card-head">
+          <h2>Sorotan Indikator</h2>
+          <div class="legend"><span><i></i> Frasa yang memicu peringatan</span></div>
+        </div>
+        <div class="card-body">
+          <div class="preview" id="preview"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Panduan Verifikasi</h2>
+          <span class="hint">Lakukan sebelum mengirim data apa pun</span>
+        </div>
+        <div class="guide">
+          <div class="step">
+            <div class="n">1</div>
+            <h4>Cek badan hukum</h4>
+            <p>Cari nama perusahaan di situs resmi perusahaan atau AHU Kemenkumham. Pastikan ada alamat dan nomor kantor yang bisa dihubungi.</p>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <h4>Bandingkan dengan portal resmi</h4>
+            <p>Lowongan asli biasanya juga tayang di LinkedIn, JobStreet, Glints, atau Kalibrr. Tidak ada jejaknya? Curigai.</p>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <h4>Periksa domain email</h4>
+            <p>Rekruter resmi memakai domain perusahaan (nama@perusahaan.co.id), bukan Gmail, Yahoo, atau Outlook pribadi.</p>
+          </div>
+          <div class="step">
+            <div class="n">4</div>
+            <h4>Telepon kantor, bukan chat</h4>
+            <p>Hubungi nomor kantor yang tertera di internet. Minta alamat fisik dan jadwal wawancara yang jelas.</p>
+          </div>
+          <div class="step">
+            <div class="n">5</div>
+            <h4>Aturan emas</h4>
+            <p>Perusahaan tidak pernah memungut biaya, meminta OTP, PIN, atau nomor rekening pelamar. Titik.</p>
+          </div>
+          <div class="step">
+            <div class="n">6</div>
+            <h4>Laporkan</h4>
+            <p>Laporkan ke <a href="https://patrolisiber.id" target="_blank" rel="noopener">patrolisiber.id</a> (Kominfo) atau aduankonten.id bila menemukan lowongan palsu.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============ KOLOM KANAN ============ -->
+    <div class="col">
+
+      <section class="card" id="scoreCard">
+        <div id="scoreEmpty" class="empty">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#6a788d" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
+          </svg>
+          <p>Tempel teks lowongan, lalu klik <b>Analisis Sekarang</b>.<br>Hasil penilaian risiko akan muncul di sini.</p>
+        </div>
+
+        <div id="scoreBody" hidden>
+          <div class="score-wrap">
+            <div class="gauge-box">
+              <svg class="gauge" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="track" cx="70" cy="70" r="58"/>
+                <circle class="fill" id="gaugeFill" cx="70" cy="70" r="58"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-num"><span id="scoreNum">0</span><small>/100</small></div>
+                <div class="gauge-cap">Skor Risiko</div>
+              </div>
+            </div>
+            <div class="verdict">
+              <span class="tag" id="verdictTag">—</span>
+              <h3 id="verdictTitle">—</h3>
+              <p id="verdictDesc">—</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="statTotal">0</b><span>Indikator</span></div>
+            <div class="stat crit"><b id="statCrit">0</b><span>Kritis</span></div>
+            <div class="stat pos"><b id="statPos">0</b><span>Sinyal Positif</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="identityCard" hidden>
+        <div class="card-head">
+          <h2>Verifikasi Kontak</h2>
+          <span class="hint" id="identityHint"></span>
+        </div>
+        <ul class="id-list" id="idList"></ul>
+      </section>
+
+      <section class="card" id="barsCard" hidden>
+        <div class="card-head"><h2>Sebaran per Kategori</h2></div>
+        <div class="bars" id="bars"></div>
+      </section>
+
+      <section class="card" id="findingsCard" hidden>
+        <div class="card-head">
+          <h2>Indikator yang Ditemukan</h2>
+          <span class="hint" id="findingsHint"></span>
+        </div>
+        <ul class="findings" id="findings"></ul>
+      </section>
+
+      <section class="card" id="posCard" hidden>
+        <div class="card-head"><h2>Sinyal Positif</h2></div>
+        <ul class="pos-list" id="positives"></ul>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="card batch-section" id="batchSection" hidden>
+    <div class="card-head">
+      <h2>Hasil Analisis Batch</h2>
+      <div class="batch-head-right">
+        <button class="btn btn-ghost btn-xs" id="batchSort">Urutkan: skor tertinggi</button>
+      </div>
+    </div>
+    <div class="batch-summary" id="batchSummary"></div>
+    <div class="table-wrap">
+      <table class="batch-table">
+        <thead>
+          <tr>
+            <th style="width:44px">#</th>
+            <th>Cuplikan lowongan</th>
+            <th style="width:120px">Skor</th>
+            <th style="width:150px">Tingkat risiko</th>
+            <th>Temuan terberat</th>
+            <th style="width:64px"></th>
+          </tr>
+        </thead>
+        <tbody id="batchBody"></tbody>
+      </table>
+    </div>
+    <div class="batch-foot">
+      Klik baris untuk melihat rincian lengkap. Data kontak tiap lowongan dideteksi otomatis dari teksnya.
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="note">
+    <b>Catatan:</b> Alat ini adalah penyaring awal berbasis aturan dan bahasa, bukan keputusan hukum.
+    Skor tinggi berarti teks lowongan memiliki banyak ciri yang sama dengan pola penipuan — bukan bukti mutlak.
+    Sebaliknya, skor rendah tidak menjamin lowongan aman. Selalu verifikasi lewat kanal resmi perusahaan.
+    Data yang Anda tempel tidak dikirim ke mana pun; seluruh analisis berjalan di browser Anda.
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   ENGINE START — bagian ini bebas DOM, bisa diuji terpisah
+   ========================================================= */
+
+const RULES = [
+  /* ---------- KEUANGAN ---------- */
+  {
+    id: 'F1', cat: 'Keuangan', weight: 28,
+    title: 'Meminta pembayaran dari pelamar',
+    why: 'Rekrutmen yang sah tidak pernah memungut biaya dalam bentuk apa pun. Permintaan transfer di awal adalah pola penipuan paling umum.',
+    fix: 'Jangan transfer sepeser pun. Biaya administrasi, pelatihan, seragam, atau "uang jaminan" adalah tanda penipuan.',
+    patterns: [
+      /biaya\s+(?:administrasi|pendaftaran|pendaftran|pelatihan|seragam|jaminan|seleksi|formulir|aplikasi|masuk)/i,
+      /uang\s+(?:pendaftaran|jaminan|muka|administrasi|gedung|pelatihan)/i,
+      /(?:transfer|setor|kirim)\s+(?:sejumlah|dana|uang|biaya|rp)/i,
+      /\bdeposit\b/i,
+      /bayar\s+(?:dulu|terlebih|sebesar|di\s*awal)/i,
+      /biaya\s+awal/i
+    ]
+  },
+  {
+    id: 'F2', cat: 'Keuangan', weight: 30,
+    title: 'Meminta data rekening atau kode OTP',
+    why: 'Rekruter tidak pernah membutuhkan nomor rekening, PIN, atau kode OTP pelamar. Data itu hanya dipakai untuk menguras dana.',
+    fix: 'Jangan pernah membagikan nomor rekening, PIN, OTP, atau foto kartu ATM. Tidak ada alasan sah untuk memintanya.',
+    patterns: [
+      /(?:nomor|data|no\.?)\s+rekening/i,
+      /\botp\b/i,
+      /\bpin\s+(?:atm|bank|m-?banking)/i,
+      /kartu\s+(?:atm|kredit|debit)/i,
+      /m-?banking|mobile\s+banking|internet\s+banking/i,
+      /kode\s+verifikasi/i
+    ]
+  },
+  {
+    id: 'F3', cat: 'Tawaran', weight: 16,
+    title: 'Gaji tidak wajar untuk kualifikasi',
+    why: 'Gaji jauh di atas pasar untuk posisi rendah atau kandidat tanpa pengalaman dipakai sebagai umpan agar korban bersedia membayar "biaya masuk".',
+    fix: 'Bandingkan dengan kisaran gaji pasar di portal lowongan. Gaji 15 juta untuk admin tanpa pengalaman hampir pasti jebakan.',
+    test: (t) => {
+      const l = t.toLowerCase();
+      const m = l.match(/gaji[^.\n]{0,32}?(\d{1,3})\s*(?:juta|jt)\b/);
+      if (!m) return { hit: false };
+      const n = parseInt(m[1], 10);
+      const noExp = /tanpa\s+pengalaman|fresh\s*graduate|tidak\s+perlu\s+pengalaman|modal\s+(?:hp|handphone)|cukup\s+(?:hp|handphone)|sma\s*\/?\s*smk/.test(l);
+      if (n >= 15) return { hit: true, evidence: `klaim gaji ${n} juta/bulan` };
+      if (n >= 8 && noExp) return { hit: true, evidence: `gaji ${n} juta untuk kandidat tanpa pengalaman` };
+      return { hit: false };
+    }
+  },
+  {
+    id: 'F4', cat: 'Tawaran', weight: 14,
+    title: 'Janji penghasilan pasif / cepat kaya',
+    why: 'Klaim "penghasilan tanpa batas" atau "dijamin untung" adalah bahasa khas skema penipuan dan investasi bodong berkedok lowongan.',
+    fix: 'Abaikan janji hasil tanpa batas. Upah yang sah selalu terikat jam kerja, target, dan kontrak tertulis.',
+    patterns: [
+      /penghasilan\s+(?:tak|tidak)\s+terbatas/i,
+      /passive\s+income/i,
+      /cepat\s+kaya|kaya\s+mendadak/i,
+      /dijamin\s+(?:untung|cuan|kaya|sukses)/i,
+      /cuan\s+besar|untung\s+besar\s+setiap\s+hari/i,
+      /income\s+(?:harian|besar|tanpa\s+batas)/i
+    ]
+  },
+
+  /* ---------- KONTAK & IDENTITAS ---------- */
+  {
+    id: 'C1', cat: 'Kontak & Identitas', weight: 10,
+    title: 'Email lamaran memakai domain gratis',
+    why: 'Perusahaan resmi memakai domain sendiri. Alamat Gmail/Yahoo untuk lamaran sering dipakai pelaku karena mudah dibuat dan dibuang.',
+    fix: 'Cocokkan domain email dengan nama perusahaan. Kalau beda, minta konfirmasi lewat nomor kantor resmi.',
+    patterns: [
+      /@(?:gmail|yahoo|hotmail|outlook|rocketmail|ymail|live)\.(?:com|co\.id)/i
+    ]
+  },
+  {
+    id: 'C2', cat: 'Kontak & Identitas', weight: 8,
+    title: 'Hanya bisa dihubungi via WhatsApp/Telegram',
+    why: 'Tanpa alamat kantor atau saluran resmi, tidak ada yang bisa diverifikasi. Komunikasi hanya lewat chat memudahkan pelaku menghilang.',
+    fix: 'Minta alamat kantor dan nomor telepon tetap. Jika ditolak, hentikan proses.',
+    test: (t) => {
+      const l = t.toLowerCase();
+      const hasMsg = /(whatsapp|telegram|(?:^|\W)wa(?:\W|$)|chat\s+admin|dm\s+)/.test(l);
+      const hasAddr = /(alamat|kantor|gedung|ruko|jl\.|jalan|tower|penempatan|head\s*office)/.test(l);
+      if (hasMsg && !hasAddr) return { hit: true, evidence: 'kontak hanya lewat pesan instan, tanpa alamat kantor' };
+      return { hit: false };
+    }
+  },
+  {
+    id: 'C3', cat: 'Kontak & Identitas', weight: 12,
+    title: 'Identitas perusahaan disembunyikan',
+    why: 'Frasa "perusahaan ternama yang dirahasiakan" atau "nama perusahaan diberitahu nanti" dipakai agar korban tidak bisa mengecek kredibilitas.',
+    fix: 'Minta nama badan hukum dan situs resmi sebelum lanjut. Perusahaan sah tidak menyembunyikan identitasnya.',
+    patterns: [
+      /dirahasiakan/i,
+      /nama\s+perusahaan\s+(?:akan\s+)?(?:diberitahu|diberitahukan|disampaikan)/i,
+      /perusahaan\s+(?:ternama|besar|multinasional)\s+(?:yang\s+)?(?:tidak\s+disebut|rahasia)/i,
+      /salah\s+satu\s+perusahaan\s+(?:ternama|besar|multinasional)/i,
+      /pt\s+rahasia/i
+    ]
+  },
+  {
+    id: 'C4', cat: 'Kontak & Identitas', weight: 8,
+    title: 'Tautan pendek atau tidak aman',
+    why: 'Tautan pendek menyembunyikan tujuan sebenarnya dan sering mengarah ke formulir pengumpul data atau halaman pembayaran palsu.',
+    fix: 'Perluas tautan sebelum diklik, dan pastikan alamat situs memakai https dengan domain yang Anda kenali.',
+    patterns: [
+      /(?:bit\.ly|tinyurl|s\.id|shorturl|rebrand\.ly|linktr\.ee|cutt\.ly|is\.gd)\//i,
+      /http:\/\/(?!localhost)/i
+    ]
+  },
+  {
+    id: 'C5', cat: 'Kontak & Identitas', weight: 14,
+    title: 'Meminta dokumen pribadi di tahap awal',
+    why: 'Foto KTP, KK, atau selfie dengan KTP sebelum ada wawancara berisiko disalahgunakan untuk pinjaman dan pembukaan rekening.',
+    fix: 'Kirim dokumen hanya setelah ada surat penawaran resmi. Beri watermark "khusus lamaran PT X" pada setiap salinan.',
+    patterns: [
+      /(?:foto|scan|kirim|unggah|upload)\s+(?:ktp|kartu\s+keluarga|kk|npwp|ijazah|paspor)/i,
+      /selfie\s+(?:dengan\s+|pakai\s+)?ktp/i,
+      /data\s+pribadi\s+lengkap/i,
+      /fotokopi\s+(?:ktp|kk|ijazah)/i
+    ]
+  },
+
+  /* ---------- PROSES REKRUTMEN ---------- */
+  {
+    id: 'P1', cat: 'Proses Rekrutmen', weight: 18,
+    title: 'Tanpa seleksi, langsung diterima',
+    why: 'Tidak ada perusahaan yang merekrut tanpa wawancara. "Langsung diterima" hanya masuk akal jika ada pembayaran yang menunggu.',
+    fix: 'Minta jadwal wawancara resmi. Jika ditolak atau dialihkan ke permintaan uang, itu penipuan.',
+    patterns: [
+      /langsung\s+(?:diterima|kerja|berangkat|aktif)/i,
+      /tanpa\s+(?:interview|wawancara|seleksi|tes|screening)/i,
+      /(?:pasti|dijamin|100\s*%)\s+diterima/i,
+      /tidak\s+perlu\s+(?:interview|wawancara|seleksi)/i
+    ]
+  },
+  {
+    id: 'P2', cat: 'Proses Rekrutmen', weight: 7,
+    title: 'Urgensi dan kuota dibuat-buat',
+    why: 'Tekanan waktu ("hari ini saja", "kuota 10 orang") dirancang agar korban mengambil keputusan tanpa berpikir atau mengecek.',
+    fix: 'Jangan terburu-buru. Lowongan asli tetap ada besok; penipuan butuh Anda memutuskan hari ini.',
+    patterns: [
+      /(?:segera|buruan|hari\s+ini|sekarang\s+juga|terakhir)/i,
+      /kuota\s+(?:terbatas|terakhir|habis)/i,
+      /sisa\s+\d+\s+(?:kursi|slot|kuota)/i,
+      /jangan\s+sampai\s+(?:kehabisan|terlambat)/i
+    ]
+  },
+  {
+    id: 'P3', cat: 'Proses Rekrutmen', weight: 16,
+    title: 'Skema rekrutmen berantai (MLM)',
+    why: 'Pendapatan yang berasal dari merekrut anggota baru, bukan dari pekerjaan itu sendiri, adalah ciri skema piramida.',
+    fix: 'Tanyakan sumber pendapatan: dari produk/jasa atau dari anggota baru? Jika yang kedua, hindari.',
+    patterns: [
+      /\bdownline\b/i,
+      /multi\s*level|\bmlm\b/i,
+      /(?:ajak|rekrut|share|sebar)\s+\d+\s+(?:teman|orang|anggota)/i,
+      /komisi\s+dari\s+(?:bawahan|anggota|tim|downline)/i,
+      /jaringan\s+(?:pemasaran|bisnis)/i
+    ]
+  },
+  {
+    id: 'P4', cat: 'Proses Rekrutmen', weight: 8,
+    title: 'Rekrutmen lewat grup chat',
+    why: 'Perekrutan melalui grup WhatsApp/Telegram tanpa kanal resmi menyulitkan verifikasi dan memudahkan penyebaran tautan berbahaya.',
+    fix: 'Minta tautan lowongan di situs resmi perusahaan. Rekrutmen grup chat tanpa identitas jelas sebaiknya diabaikan.',
+    patterns: [
+      /grup\s+(?:wa|whatsapp|telegram|fb|facebook)/i,
+      /join\s+(?:grup|group)/i,
+      /chat\s+(?:admin|hrd|hr)\s+(?:wa|telegram)/i
+    ]
+  },
+  {
+    id: 'P5', cat: 'Proses Rekrutmen', weight: 9,
+    title: 'Deskripsi pekerjaan terlalu minim',
+    why: 'Lowongan asli menjelaskan tugas, kualifikasi, dan penempatan. Teks yang hanya berisi janji gaji tanpa rincian kerja menandakan tidak ada pekerjaan nyata.',
+    fix: 'Minta rincian tugas dan kontrak. Jika tidak ada deskripsi, kemungkinan besar yang dijual adalah "biaya pendaftaran".',
+    test: (t) => {
+      const words = t.trim().split(/\s+/).filter(Boolean).length;
+      if (words > 0 && words < 40) return { hit: true, evidence: `hanya ${words} kata, tanpa rincian tugas` };
+      return { hit: false };
+    }
+  },
+
+  /* ---------- BAHASA & KONTEN ---------- */
+  {
+    id: 'L1', cat: 'Bahasa & Konten', weight: 4,
+    title: 'Huruf kapital berlebihan',
+    why: 'Penulisan HURUF BESAR SEMUA dipakai untuk menekan emosi pembaca, bukan untuk menyampaikan informasi. Perusahaan serius menulis dengan format wajar.',
+    fix: 'Perlakukan sebagai sinyal tambahan, bukan bukti tunggal.',
+    test: (t) => {
+      const letters = (t.match(/[A-Za-z]/g) || []).length;
+      if (letters < 80) return { hit: false };
+      const caps = (t.match(/[A-Z]/g) || []).length;
+      const ratio = caps / letters;
+      if (ratio > 0.34) return { hit: true, evidence: `${Math.round(ratio * 100)}% huruf berupa kapital` };
+      return { hit: false };
+    }
+  },
+  {
+    id: 'L2', cat: 'Bahasa & Konten', weight: 4,
+    title: 'Tanda seru / emoji berlebihan',
+    why: 'Kombinasi emoji dan tanda seru bertumpuk adalah gaya iklan penipuan, bukan komunikasi rekrutmen profesional.',
+    fix: 'Sinyal tambahan; nilainya kecil, tetapi sering muncul bersama indikator lain.',
+    test: (t) => {
+      const excl = (t.match(/!/g) || []).length;
+      const emoji = (t.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu) || []).length;
+      if (excl >= 3 || emoji >= 3) return { hit: true, evidence: `${excl} tanda seru, ${emoji} emoji` };
+      return { hit: false };
+    }
+  },
+  {
+    id: 'L3', cat: 'Bahasa & Konten', weight: 5,
+    title: 'Gaya bahasa tidak profesional',
+    why: 'Sapaan akrab dan singkatan gaya obrolan ("gan", "sis", "bgt", "gak") jarang dipakai rekruter resmi dalam pengumuman lowongan.',
+    fix: 'Bandingkan dengan lowongan perusahaan lain di posisi serupa. Perbedaan gaya yang mencolok patut dicurigai.',
+    patterns: [
+      /\b(?:gan|sis|bro|bray|sob)\b/i,
+      /\b(?:gak|nggak|gk|udah|bgt|banget\s+bgt|dapet)\b/i,
+      /\b(?:lowker|loker|info\s+loker)\b/i,
+      /gaji\s+gede|gampang\s+bgt|auto\s+cuan/i
+    ]
+  }
+];
+
+const POSITIVES = [
+  {
+    label: 'Menyatakan tidak memungut biaya',
+    reduce: 12,
+    patterns: [/tidak\s+(?:dipungut|memungut|ada)\s+biaya/i, /bebas\s+biaya/i, /gratis,?\s+tanpa\s+biaya/i, /tanpa\s+biaya\s+apa\s*pun/i]
+  },
+  {
+    label: 'Email memakai domain resmi perusahaan',
+    reduce: 8,
+    patterns: [/[a-z0-9._%+-]+@(?!gmail|yahoo|hotmail|outlook|rocketmail|ymail|live)[a-z0-9-]+\.(?:co\.id|com|id|net|org)\b/i]
+  },
+  {
+    label: 'Proses seleksi dijelaskan',
+    reduce: 7,
+    patterns: [/proses\s+seleksi/i, /(?:tes|psikotes)\s+(?:tertulis|online)/i, /wawancara\s+(?:dengan|hrd|user)/i, /screening\s+cv/i]
+  },
+  {
+    label: 'Alamat / penempatan kerja jelas',
+    reduce: 6,
+    patterns: [/(?:gedung|jl\.|jalan|ruko|tower|kawasan)\s+[A-Za-z0-9]/i, /penempatan\s*:\s*\S/i]
+  },
+  {
+    label: 'Benefit formal disebutkan',
+    reduce: 5,
+    patterns: [/\bbpjs\b/i, /\bthr\b/i, /asuransi\s+kesehatan/i, /\bpkwt\b|\bpkwtt\b/i]
+  },
+  {
+    label: 'Tautan / portal karier resmi',
+    reduce: 5,
+    patterns: [/linkedin\.com/i, /(?:jobstreet\.co\.id|jobstreet\.com|glints\.com|kalibrr\.com|indeed\.co\.id|indeed\.com)/i, /https:\/\/[a-z0-9.-]+\.(?:co\.id|com|id)\//i]
+  }
+];
+
+const VERDICTS = [
+  { max: 14, key: 'low',     title: 'Risiko Rendah',     headline: 'Tidak ada indikator penipuan yang kuat',
+    desc: 'Tetap verifikasi perusahaan lewat kanal resmi sebelum mengirim data pribadi.' },
+  { max: 39, key: 'waspada', title: 'Perlu Waspada',     headline: 'Ada beberapa kejanggalan yang perlu dicek',
+    desc: 'Jangan mengirim uang atau dokumen pribadi sebelum perusahaan terbukti nyata.' },
+  { max: 64, key: 'tinggi',  title: 'Risiko Tinggi',     headline: 'Pola ini sangat mirip penipuan rekrutmen',
+    desc: 'Sebaiknya hentikan proses dan cari lowongan lain yang bisa diverifikasi.' },
+  { max: 100, key: 'bahaya', title: 'Sangat Berbahaya',  headline: 'Ciri penipuan terlihat sangat jelas',
+    desc: 'Hentikan komunikasi, jangan transfer apa pun, dan laporkan lowongan ini.' }
+];
+
+const COLORS = { low: '#3ddc84', waspada: '#ffc247', tinggi: '#ff8f45', bahaya: '#ff5f6d' };
+
+function severityOf(w) {
+  if (w >= 20) return 'critical';
+  if (w >= 12) return 'high';
+  if (w >= 7) return 'medium';
+  return 'low';
+}
+
+/* ---------- Verifikasi kontak terstruktur ---------- */
+
+const FREE_MAIL = ['gmail.com','yahoo.com','yahoo.co.id','rocketmail.com','ymail.com','hotmail.com',
+  'outlook.com','live.com','aol.com','mail.com','icloud.com','protonmail.com','proton.me','gmx.com'];
+
+// domain resmi merek yang sering ditiru. Kunci = nama merek, nilai = domain sah.
+const BRANDS = {
+  linkedin: ['linkedin.com'],
+  jobstreet: ['jobstreet.co.id', 'jobstreet.com', 'jobstreet.id'],
+  glints: ['glints.com', 'glints.id'],
+  kalibrr: ['kalibrr.com', 'kalibrr.id'],
+  indeed: ['indeed.com', 'indeed.co.id'],
+  tokopedia: ['tokopedia.com'],
+  shopee: ['shopee.co.id', 'shopee.com'],
+  bukalapak: ['bukalapak.com'],
+  lazada: ['lazada.co.id', 'lazada.com'],
+  blibli: ['blibli.com'],
+  traveloka: ['traveloka.com'],
+  gojek: ['gojek.com', 'gojek.co.id'],
+  grab: ['grab.com'],
+  bca: ['bca.co.id'],
+  mandiri: ['bankmandiri.co.id'],
+  bri: ['bri.co.id'],
+  bni: ['bni.co.id'],
+  bsi: ['bankbsi.co.id'],
+  cimb: ['cimbniaga.co.id'],
+  permata: ['permatabank.com'],
+  danamon: ['danamon.co.id'],
+  telkomsel: ['telkomsel.com'],
+  indosat: ['indosat.com', 'indosatooredoo.com'],
+  pertamina: ['pertamina.com'],
+  pln: ['pln.co.id'],
+  garuda: ['garuda-indonesia.com'],
+  jne: ['jne.co.id'],
+  sicepat: ['sicepat.com'],
+  unilever: ['unilever.co.id', 'unilever.com'],
+  indofood: ['indofood.com'],
+  kalbe: ['kalbe.co.id'],
+  astra: ['astra.co.id'],
+  pegadaian: ['pegadaian.co.id'],
+  bpjs: ['bpjs-kesehatan.go.id', 'bpjsketenagakerjaan.go.id'],
+  ojk: ['ojk.go.id'],
+  kemenkeu: ['kemenkeu.go.id'],
+  bumn: ['bumn.go.id'],
+  google: ['google.com'],
+  microsoft: ['microsoft.com'],
+  amazon: ['amazon.com'],
+  apple: ['apple.com'],
+  meta: ['meta.com'],
+  facebook: ['facebook.com'],
+  tiktok: ['tiktok.com'],
+  kai: ['kai.id'],
+  kimiafarma: ['kimiafarma.co.id'],
+  sinarmas: ['sinarmas.com']
+};
+
+const SUSPICIOUS_TLD = ['xyz','top','click','online','site','live','buzz','icu','cyou','rest',
+  'monster','quest','bar','sbs','tk','ml','ga','cf','gq','work','support','fit','cam','cfd','zip','mov'];
+
+const SHORTENERS = ['bit.ly','tinyurl.com','s.id','shorturl.at','rebrand.ly','linktr.ee','cutt.ly',
+  'is.gd','t.ly','rb.gy','surl.li','shorte.st','adf.ly','bitly.com'];
+
+const FREE_HOSTS = ['blogspot.com','wixsite.com','weebly.com','wordpress.com','github.io',
+  'sites.google.com','carrd.co','notion.site','webnode.id','jimdo.com','mystrikingly.com','blogspot.co.id'];
+
+function hostOf(value) {
+  if (!value) return '';
+  let s = String(value).trim().toLowerCase();
+  s = s.replace(/^[a-z]+:\/\//, '').replace(/^www\./, '');
+  s = s.split(/[/?#]/)[0];
+  s = s.replace(/:\d+$/, '');
+  return s;
+}
+
+function registrable(host) {
+  const labels = String(host).split('.').filter(Boolean);
+  if (labels.length <= 2) return labels.join('.');
+  const two = labels.slice(-2).join('.');
+  if (/^(co|ac|or|go|web|sch|my|desa|ponpes)\.id$/.test(two)) return labels.slice(-3).join('.');
+  if (/^co\.(uk|jp|sg|my|hk)$/.test(two)) return labels.slice(-3).join('.');
+  return two;
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+function dehomoglyph(s) {
+  return s.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's')
+    .replace(/4/g, 'a').replace(/7/g, 't').replace(/rn/g, 'm').replace(/vv/g, 'w');
+}
+
+// Deteksi domain yang meniru merek terkenal: label identik, label berimbuhan, atau typo 1 karakter.
+function brandHit(host) {
+  if (!host) return null;
+  const reg = registrable(host);
+  const labels = reg.split('.');
+  const base = labels[0];
+  const norm = dehomoglyph(base);
+
+  for (const brand of Object.keys(BRANDS)) {
+    const official = BRANDS[brand];
+    if (official.indexOf(reg) !== -1) continue;
+    if (brand.length < 4) continue;
+
+    const longBrand = brand.length >= 6;
+    for (const lab of labels) {
+      if (lab === brand) return { brand, official };
+      if (longBrand && lab.indexOf(brand) !== -1 && lab.length <= brand.length + 10) return { brand, official };
+    }
+    if (brand.length >= 6 && Math.abs(norm.length - brand.length) <= 1 && levenshtein(norm, brand) <= 1) {
+      return { brand, official, typo: true };
+    }
+  }
+  return null;
+}
+
+function companyTokens(name) {
+  return String(name || '').toLowerCase()
+    .replace(/\b(pt|cv|tbk|persero|perseroan|terbatas|yayasan|koperasi|group|grup|holding|indonesia|indo|official|the|dan|and|of)\b/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(t => t.length >= 3);
+}
+
+function domainMatchesCompany(name, host) {
+  const toks = companyTokens(name);
+  if (!toks.length) return null;
+  const flat = registrable(host).replace(/[^a-z0-9]/g, '');
+  for (const t of toks) {
+    const probe = t.slice(0, Math.min(t.length, 6));
+    if (probe.length >= 3 && flat.indexOf(probe) !== -1) return true;
+  }
+  const initials = toks.map(t => t[0]).join('');
+  if (initials.length >= 3 && flat.indexOf(initials) !== -1) return true;
+  return false;
+}
+
+function normalizePhone(raw) {
+  let d = String(raw || '').replace(/[^\d+]/g, '');
+  d = d.replace(/^\+/, '');
+  if (d.indexOf('62') === 0) d = '0' + d.slice(2);
+  return d.replace(/\D/g, '');
+}
+
+function extractEmail(text) {
+  const m = text.match(/[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/i);
+  return m ? m[0] : '';
+}
+
+function extractPhone(text) {
+  const re = /(?:\+?62|0)\s?(?:8[1-9](?:[\s.-]?\d){7,11}|(?:800|900|700)(?:[\s.-]?\d){3,9})/g;
+  const m = text.match(re);
+  if (!m) return '';
+  const cand = m.map(s => s.trim()).sort((a, b) => b.length - a.length)[0];
+  return cand || '';
+}
+
+function extractWebsite(text) {
+  const clean = text.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, ' ');
+  const re = /(?:https?:\/\/)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:co\.id|com|id|net|org|io|app|xyz|site|online|top|click|info|biz|store|shop|link|ly|gl|me|tv|dev))\b(?:\/[^\s]*)?/gi;
+  const m = clean.match(re);
+  if (!m) return '';
+  const cand = m
+    .map(s => s.trim())
+    .filter(s => !/@/.test(s))
+    .sort((a, b) => b.length - a.length)[0];
+  return cand || '';
+}
+
+function extractCompany(text) {
+  const m = text.match(/\b(?:PT|CV|Yayasan|Koperasi)\.?\s+((?:[A-Z][\w&.'-]*)(?:\s+(?:[A-Z][\w&.'-]*|[a-z]{2,})){0,4})/);
+  if (!m) return '';
+  return (m[0] || '').trim().replace(/\s+/g, ' ');
+}
+
+function verifyContacts(text, form, textFindingIds) {
+  const findings = [];
+  const positives = [];
+  const already = (id) => textFindingIds.indexOf(id) !== -1;
+  const flaggedHosts = {};
+
+  const pick = (formVal, extracted) => {
+    const f = String(formVal || '').trim();
+    if (f) return { value: f, source: 'form' };
+    if (extracted) return { value: extracted, source: 'teks' };
+    return null;
+  };
+
+  const emailSrc = pick(form.email, extractEmail(text));
+  const phoneSrc = pick(form.phone, extractPhone(text));
+  const siteSrc = pick(form.website, extractWebsite(text));
+  const companySrc = pick(form.company, extractCompany(text));
+
+  const company = companySrc ? companySrc.value : '';
+  const email = emailSrc ? emailSrc.value : '';
+  const phone = phoneSrc ? phoneSrc.value : '';
+  const site = siteSrc ? siteSrc.value : '';
+
+  let emailInfo = null, phoneInfo = null, siteInfo = null, companyInfo = null;
+  let emailReg = '';
+
+  /* --- Email --- */
+  if (email) {
+    const host = hostOf(email.indexOf('@') !== -1 ? email.split('@').pop() : email);
+    const reg = registrable(host);
+    emailReg = reg;
+    const free = FREE_MAIL.indexOf(reg) !== -1 || FREE_MAIL.indexOf(host) !== -1;
+    const brand = brandHit(host);
+    const badTld = SUSPICIOUS_TLD.indexOf(host.split('.').pop()) !== -1;
+    let match = null;
+    if (company && !free) match = domainMatchesCompany(company, host);
+
+    if (free) {
+      emailInfo = {
+        value: email, status: 'warn', label: 'Email gratis',
+        detail: 'Domain publik (bukan milik perusahaan). Bukan bukti penipuan, tapi tidak bisa diverifikasi.'
+      };
+      if (!already('C1')) {
+        findings.push({
+          id: 'V2', cat: 'Verifikasi Kontak', weight: 10,
+          title: 'Email lamaran memakai domain gratis',
+          why: 'Alamat ' + reg + ' bisa dibuat siapa pun dalam hitungan menit dan dibuang kapan saja, sehingga tidak bisa ditautkan ke perusahaan mana pun.',
+          fix: 'Minta alamat email berdomain perusahaan, atau hubungi nomor kantor resmi untuk konfirmasi.',
+          evidence: email, severity: severityOf(10)
+        });
+      }
+    } else if (brand) {
+      emailInfo = {
+        value: email, status: 'bad', label: brand.typo ? 'Mirip merek' : 'Meniru merek',
+        detail: brand.typo
+          ? 'Domain ini hanya berbeda satu karakter dari ' + brand.official[0] + ' — pola khas typosquatting.'
+          : 'Menyebut merek "' + brand.brand + '" tetapi bukan domain resminya (' + brand.official[0] + ').'
+      };
+      flaggedHosts[reg] = true;
+      findings.push({
+        id: 'V4', cat: 'Verifikasi Kontak', weight: 26,
+        title: brand.typo ? 'Domain email meniru merek terkenal' : 'Domain email memakai nama merek tanpa hak',
+        why: 'Pelaku memakai nama merek yang dikenal agar pelamar percaya, padahal domain itu bukan milik merek tersebut.',
+        fix: 'Buka situs resmi ' + brand.official[0] + ' dan cari lowongan di sana. Jangan membalas email ini.',
+        evidence: email, severity: severityOf(26)
+      });
+    } else if (badTld) {
+      emailInfo = {
+        value: email, status: 'bad', label: 'TLD berisiko',
+        detail: 'Akhiran .' + host.split('.').pop() + ' murah dan sering dipakai kampanye penipuan massal.'
+      };
+      findings.push({
+        id: 'V5', cat: 'Verifikasi Kontak', weight: 8,
+        title: 'Domain email memakai akhiran berisiko',
+        why: 'Akhiran seperti .' + host.split('.').pop() + ' banyak dipakai karena murah dan mudah didaftarkan tanpa verifikasi identitas.',
+        fix: 'Periksa apakah perusahaan benar memakai domain itu di situs resmi dan media sosialnya.',
+        evidence: email, severity: severityOf(8)
+      });
+    } else if (match === false) {
+      emailInfo = {
+        value: email, status: 'warn', label: 'Tidak cocok',
+        detail: 'Domain "' + reg + '" tidak mengandung unsur nama perusahaan yang Anda masukkan.'
+      };
+      findings.push({
+        id: 'V3', cat: 'Verifikasi Kontak', weight: 12,
+        title: 'Domain email tidak cocok dengan nama perusahaan',
+        why: 'Perusahaan yang sah memakai domain yang mengandung namanya. Ketidakcocokan berarti alamat email tidak bisa dipertanggungjawabkan ke perusahaan tersebut.',
+        fix: 'Cari domain resmi perusahaan lewat mesin pencari, lalu bandingkan dengan alamat ini.',
+        evidence: email, severity: severityOf(12)
+      });
+    } else {
+      emailInfo = {
+        value: email, status: 'ok', label: 'Cocok',
+        detail: match === true
+          ? 'Domain "' + reg + '" mengandung unsur nama perusahaan.'
+          : 'Domain email bukan penyedia gratis dan tidak meniru merek lain.'
+      };
+      if (match === true) {
+        positives.push({ label: 'Domain email cocok dengan nama perusahaan', reduce: 10, evidence: reg });
+      }
+    }
+    emailInfo.source = emailSrc.source;
+  }
+
+  /* --- Nomor telepon --- */
+  if (phone) {
+    const digits = normalizePhone(phone);
+    const premium = /^0(800|900|700)/.test(digits);
+    const tooShort = digits.length < 9 || digits.length > 14;
+    const validShape = /^0(?:8[1-9]\d{7,10}|[2-9]\d{6,9})$/.test(digits);
+    const repeated = /(\d)\1{5,}/.test(digits);
+
+    if (premium) {
+      phoneInfo = {
+        value: phone, status: 'bad', label: 'Nomor premium',
+        detail: 'Awalan ' + digits.slice(0, 4) + ' adalah layanan berbayar, bukan nomor kantor.'
+      };
+      findings.push({
+        id: 'V10', cat: 'Verifikasi Kontak', weight: 14,
+        title: 'Nomor kontak memakai awalan premium',
+        why: 'Nomor 0800/0900/0700 bukan nomor perusahaan biasa. Pemakaiannya pada lowongan menandakan saluran yang tidak dapat diverifikasi.',
+        fix: 'Minta nomor kantor biasa (021/031/… atau seluler resmi) dan alamat fisik.',
+        evidence: phone, severity: severityOf(14)
+      });
+    } else if (tooShort || !validShape) {
+      phoneInfo = {
+        value: phone, status: 'bad', label: 'Tidak valid',
+        detail: 'Bukan format nomor Indonesia yang wajar (' + digits.length + ' digit).'
+      };
+      findings.push({
+        id: 'V9', cat: 'Verifikasi Kontak', weight: 8,
+        title: 'Nomor telepon tidak berformat wajar',
+        why: 'Nomor yang tidak sesuai pola seluler (08xx) maupun kode area (021, 031, dst.) biasanya nomor virtual sekali pakai.',
+        fix: 'Coba hubungi nomornya. Bila tidak aktif atau hanya menerima chat, hentikan proses.',
+        evidence: phone, severity: severityOf(8)
+      });
+    } else if (repeated) {
+      phoneInfo = {
+        value: phone, status: 'warn', label: 'Pola aneh',
+        detail: 'Mengandung deret angka berulang, ciri nomor yang dibuat asal.'
+      };
+      findings.push({
+        id: 'V11', cat: 'Verifikasi Kontak', weight: 6,
+        title: 'Nomor telepon berpola berulang',
+        why: 'Deret angka identik yang panjang jarang dimiliki nomor sungguhan dan sering dipakai pada formulir palsu.',
+        fix: 'Verifikasi lewat saluran lain: situs resmi, LinkedIn, atau nomor kantor.',
+        evidence: phone, severity: severityOf(6)
+      });
+    } else {
+      phoneInfo = {
+        value: phone, status: 'ok', label: 'Format valid',
+        detail: 'Sesuai pola nomor ' + (digits.indexOf('08') === 0 ? 'seluler' : 'kantor') + ' Indonesia.'
+      };
+      positives.push({ label: 'Nomor telepon berformat Indonesia yang valid', reduce: 3, evidence: phone });
+    }
+    phoneInfo.source = phoneSrc.source;
+  }
+
+  /* --- Situs web --- */
+  if (site) {
+    const host = hostOf(site);
+    const reg = registrable(host);
+    const https = /^https:\/\//i.test(site.trim());
+    const brand = brandHit(host);
+    const badTld = SUSPICIOUS_TLD.indexOf(host.split('.').pop()) !== -1;
+    const shortener = SHORTENERS.indexOf(reg) !== -1;
+    const freeHost = FREE_HOSTS.some(h => host === h || host.endsWith('.' + h));
+
+    if (shortener || freeHost) {
+      siteInfo = {
+        value: site, status: 'bad', label: shortener ? 'Tautan pendek' : 'Hosting gratis',
+        detail: shortener
+          ? 'Tautan pendek menyembunyikan alamat tujuan sebenarnya.'
+          : 'Situs berjalan di layanan gratis, bukan domain perusahaan.'
+      };
+      if (!already('C4') && !flaggedHosts[reg]) {
+        findings.push({
+          id: 'V7', cat: 'Verifikasi Kontak', weight: 10,
+          title: shortener ? 'Situs lowongan memakai pemendek tautan' : 'Situs lowongan memakai hosting gratis',
+          why: shortener
+            ? 'Tautan pendek menyembunyikan tujuan sebenarnya dan bisa diarahkan ke formulir pengumpul data kapan saja.'
+            : 'Perusahaan yang benar memiliki domain sendiri; situs gratis dipakai untuk menghindari penelusuran identitas.',
+          fix: 'Perluas tautan atau cari situs resmi perusahaan langsung dari mesin pencari.',
+          evidence: site, severity: severityOf(10)
+        });
+      }
+      flaggedHosts[reg] = true;
+    } else if (brand) {
+      siteInfo = {
+        value: site, status: 'bad', label: brand.typo ? 'Mirip merek' : 'Meniru merek',
+        detail: 'Bukan domain resmi ' + brand.official[0] + '.'
+      };
+      if (!flaggedHosts[reg]) {
+        findings.push({
+          id: 'V4', cat: 'Verifikasi Kontak', weight: 26,
+          title: 'Situs lowongan meniru domain merek terkenal',
+          why: 'Domain ini memakai nama "' + brand.brand + '" untuk mengambil alih kepercayaan pelamar, padahal alamat resminya ' + brand.official[0] + '.',
+          fix: 'Akses langsung situs resmi ' + brand.official[0] + ' lewat mesin pencari, jangan lewat tautan ini.',
+          evidence: site, severity: severityOf(26)
+        });
+      }
+      flaggedHosts[reg] = true;
+    } else if (badTld) {
+      siteInfo = {
+        value: site, status: 'warn', label: 'TLD berisiko',
+        detail: 'Akhiran .' + host.split('.').pop() + ' sering dipakai situs penipuan.'
+      };
+      findings.push({
+        id: 'V5', cat: 'Verifikasi Kontak', weight: 8,
+        title: 'Situs memakai akhiran domain berisiko',
+        why: 'Akhiran .' + host.split('.').pop() + ' murah dan jarang dipakai perusahaan mapan.',
+        fix: 'Bandingkan dengan domain resmi yang tercantum di profil perusahaan.',
+        evidence: site, severity: severityOf(8)
+      });
+    } else if (!https) {
+      siteInfo = {
+        value: site, status: 'warn', label: 'Tanpa HTTPS',
+        detail: 'Tidak memakai koneksi terenkripsi; data yang Anda isi bisa disadap.'
+      };
+      if (!already('C4')) {
+        findings.push({
+          id: 'V6', cat: 'Verifikasi Kontak', weight: 8,
+          title: 'Situs lowongan tidak memakai HTTPS',
+          why: 'Situs rekrutmen resmi memakai HTTPS. Tanpa itu, data lamaran dan dokumen pribadi Anda terkirim tanpa enkripsi.',
+          fix: 'Jangan mengunggah dokumen di situs tanpa HTTPS.',
+          evidence: site, severity: severityOf(8)
+        });
+      }
+    } else {
+      siteInfo = { value: site, status: 'ok', label: 'Wajar', detail: 'Domain tidak meniru merek lain dan memakai HTTPS.' };
+    }
+
+    if (emailReg && reg !== emailReg && siteInfo.status !== 'bad') {
+      siteInfo.status = 'warn';
+      siteInfo.label = 'Beda domain';
+      siteInfo.detail += ' Domain situs (' + reg + ') berbeda dengan domain email (' + emailReg + ').';
+      findings.push({
+        id: 'V8', cat: 'Verifikasi Kontak', weight: 6,
+        title: 'Email dan situs memakai domain berbeda',
+        why: 'Satu perusahaan biasanya memakai satu domain untuk email dan situsnya. Perbedaan domain menandakan kanal yang tidak saling terhubung.',
+        fix: 'Tanyakan domain resmi perusahaan dan cocokkan keduanya.',
+        evidence: reg + ' vs ' + emailReg, severity: severityOf(6)
+      });
+    } else if (emailReg && reg === emailReg && siteInfo.status === 'ok') {
+      positives.push({ label: 'Email dan situs memakai domain yang sama', reduce: 5, evidence: reg });
+    }
+
+    siteInfo.source = siteSrc.source;
+  }
+
+  /* --- Nama perusahaan --- */
+  if (company) {
+    const legal = /\b(PT|CV|Yayasan|Koperasi)\b/i.test(company);
+    const matched = emailReg ? domainMatchesCompany(company, emailReg) : null;
+    companyInfo = {
+      value: company,
+      status: matched === false ? 'warn' : 'ok',
+      label: matched === false ? 'Tidak cocok' : legal ? 'Berbadan hukum' : 'Tercatat',
+      detail: matched === false
+        ? 'Nama ini tidak muncul di domain email — perlu dicek ulang.'
+        : (legal ? 'Bentuk badan usaha disebutkan' : 'Nama perusahaan diisi') +
+          (matched === true ? ' dan cocok dengan domain email.' : '.'),
+      source: companySrc.source
+    };
+    if (legal && matched === true) positives.push({ label: 'Nama perusahaan memakai bentuk badan usaha resmi', reduce: 3, evidence: company });
+  }
+
+  return {
+    email: emailInfo, phone: phoneInfo, website: siteInfo, company: companyInfo,
+    findings, positives,
+    any: !!(emailInfo || phoneInfo || siteInfo || companyInfo)
+  };
+}
+
+/* ---------- Mode batch: pemisahan teks ---------- */
+
+// Pisahkan kumpulan lowongan: pemisah "---" / "===", atau penomoran "1." di awal baris.
+function splitPostings(raw) {
+  const text = String(raw || '').replace(/\r/g, '');
+  if (!text.trim()) return [];
+
+  let parts = text.split(/^[ \t]*[-=*_]{3,}[ \t]*$/m);
+  if (parts.filter(p => p.trim()).length < 2) {
+    const numbered = text.split(/^(?=[ \t]*\d{1,3}[.)][ \t])/m);
+    if (numbered.filter(p => p.trim()).length >= 3) parts = numbered;
+  }
+  return parts.map(p => p.trim()).filter(Boolean);
+}
+
+function parseCSV(text) {
+  const firstLine = String(text).split('\n')[0] || '';
+  const delim = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
+  const rows = [];
+  let row = [], cur = '', inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; } else { inQuotes = false; }
+      } else { cur += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delim) {
+      row.push(cur); cur = '';
+    } else if (ch === '\n') {
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else if (ch !== '\r') {
+      cur += ch;
+    }
+  }
+  row.push(cur); rows.push(row);
+  return rows.filter(r => r.some(c => String(c).trim()));
+}
+
+// Ambil kolom berisi teks lowongan (kolom dengan rata-rata isi terpanjang).
+function csvToPostings(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) return splitPostings(text);
+
+  const cols = Math.max.apply(null, rows.map(r => r.length));
+  let best = 0, bestAvg = -1;
+  for (let c = 0; c < cols; c++) {
+    const avg = rows.reduce((s, r) => s + String(r[c] || '').length, 0) / rows.length;
+    if (avg > bestAvg) { bestAvg = avg; best = c; }
+  }
+  const values = rows.map(r => String(r[best] || '').trim()).filter(Boolean);
+  if (values.length > 1 && values[0].length < 40 &&
+      /teks|deskripsi|lowongan|judul|text|job|isi|posisi/i.test(values[0])) {
+    values.shift();
+  }
+  return values;
+}
+
+function snippetOf(text) {
+  const line = String(text).split('\n').map(s => s.trim()).filter(Boolean)[0] || '';
+  return line.length > 76 ? line.slice(0, 76) + '…' : line;
+}
+
+function analyze(rawInput, contact) {
+  const text = String(rawInput || '').replace(/\r/g, '');
+  const findings = [];
+  const form = contact || {};
+
+  for (const rule of RULES) {
+    let hit = false, evidence = '';
+    if (typeof rule.test === 'function') {
+      const res = rule.test(text) || {};
+      hit = !!res.hit;
+      evidence = res.evidence || '';
+    } else {
+      for (const re of rule.patterns) {
+        const m = text.match(new RegExp(re.source, re.flags.replace('g', '')));
+        if (m) { hit = true; evidence = m[0]; break; }
+      }
+    }
+    if (hit) {
+      findings.push({
+        id: rule.id, cat: rule.cat, weight: rule.weight,
+        title: rule.title, why: rule.why, fix: rule.fix,
+        evidence: String(evidence).trim().slice(0, 120),
+        severity: severityOf(rule.weight)
+      });
+    }
+  }
+
+  findings.sort((a, b) => b.weight - a.weight);
+
+  const positives = [];
+  for (const p of POSITIVES) {
+    for (const re of p.patterns) {
+      const m = text.match(new RegExp(re.source, re.flags.replace('g', '')));
+      if (m) { positives.push({ label: p.label, reduce: p.reduce, evidence: m[0] }); break; }
+    }
+  }
+
+  // verifikasi kontak terstruktur (form / hasil ekstraksi teks)
+  const identity = verifyContacts(text, form, findings.map(f => f.id));
+  for (const f of identity.findings) findings.push(f);
+  for (const p of identity.positives) {
+    if (!positives.some(x => x.label === p.label)) positives.push(p);
+  }
+
+  // domain yang meniru merek tidak boleh dihitung sebagai "email resmi"
+  if (identity.email && identity.email.status === 'bad') {
+    const idx = positives.findIndex(p => p.label === 'Email memakai domain resmi perusahaan');
+    if (idx !== -1) positives.splice(idx, 1);
+  }
+
+  findings.sort((a, b) => b.weight - a.weight);
+
+  const rawScore = findings.reduce((s, f) => s + f.weight, 0);
+  const reduction = Math.min(26, positives.reduce((s, p) => s + p.reduce, 0));
+  const score = Math.max(0, Math.min(100, Math.round(rawScore - reduction)));
+  const verdict = VERDICTS.find(v => score <= v.max) || VERDICTS[VERDICTS.length - 1];
+
+  const cats = {};
+  for (const f of findings) {
+    cats[f.cat] = cats[f.cat] || { cat: f.cat, score: 0, count: 0 };
+    cats[f.cat].score += f.weight;
+    cats[f.cat].count += 1;
+  }
+  const categories = Object.values(cats).sort((a, b) => b.score - a.score);
+  const maxCat = categories.length ? categories[0].score : 1;
+
+  return {
+    score, rawScore, reduction, verdict,
+    findings, positives, categories, maxCat, identity,
+    stats: {
+      total: findings.length,
+      critical: findings.filter(f => f.severity === 'critical').length,
+      positives: positives.length
+    }
+  };
+}
+
+/* =========================================================
+   ENGINE END
+   ========================================================= */
+
+/* ---------- Contoh teks ---------- */
+const SAMPLES = {
+  fake: `🔥 LOWONGAN KERJA!!! GAJI 15 JUTA/BULAN 🔥
+
+Dibutuhkan SEGERA ADMIN ONLINE. Kerja dari rumah, cukup pakai HP, tanpa pengalaman? BISA!
+Tanpa interview, LANGSUNG DITERIMA. Kuota terbatas hanya 10 orang, buruan daftar sekarang juga!!!
+
+Fasilitas:
+- Gaji 15 juta/bulan
+- Bonus harian
+- Penghasilan tidak terbatas!
+
+Cara daftar: transfer biaya administrasi Rp150.000 ke rekening BRI 1234567890 a.n. Budi Santoso,
+lalu kirim foto KTP dan nomor rekening ke WA 0812-3456-7890.
+
+Info lengkap: bit.ly/lowkeradmin`,
+
+  gray: `LOWONGAN KERJA ONLINE SHOP
+
+Dicari admin online shop untuk brand fashion ternama (nama perusahaan akan diberitahu saat interview).
+Gaji 8 juta/bulan, kerja dari rumah, fleksibel.
+
+Kriteria: wanita, bisa HP, rajin.
+Kirim CV ke admin@yahoo.com atau chat WA 0812-3456-7890.
+Segera, kuota terbatas.`,
+
+  safe: `PT Sinar Nusantara Teknologi — perusahaan teknologi di bidang logistik — membuka lowongan:
+
+Posisi: Staf Administrasi Keuangan
+Penempatan: Jl. Gatot Subroto No. 88, Jakarta Selatan
+
+Tugas: mengelola invoice, rekonsiliasi bank, dan laporan bulanan.
+Kualifikasi: S1 Akuntansi, minimal 1 tahun pengalaman, teliti dan komunikatif.
+
+Proses seleksi: screening CV, tes tertulis, dan wawancara dengan HRD.
+Benefit: BPJS Kesehatan & Ketenagakerjaan, THR, kontrak PKWT 12 bulan.
+Catatan: proses rekrutmen ini tidak dipungut biaya apa pun.
+
+Kirim lamaran ke rekrutmen@sinarnusantara.co.id atau melalui LinkedIn.`,
+
+  trap: `LOWONGAN KERJA — STAF ADMINISTRASI
+
+PT Sinar Abadi Sejahtera membuka lowongan staf administrasi untuk penempatan Jakarta Selatan.
+
+Gaji 6 juta/bulan, lingkungan kerja nyaman, jenjang karier jelas.
+Kualifikasi: SMA/SMK, teliti, mampu mengoperasikan komputer.
+
+Kirim lamaran ke: rekrutmen@jobstreet-career.xyz
+Informasi lengkap: https://jobstreet-career.xyz/lowongan
+Kontak: 0800 1234`
+};
+
+// Data kontak yang ikut terisi saat contoh dipilih (kosong = biarkan ekstraksi otomatis)
+const SAMPLE_CONTACTS = {
+  fake: {},
+  gray: {},
+  safe: {},
+  trap: {
+    company: 'PT Sinar Abadi Sejahtera',
+    email: 'rekrutmen@jobstreet-career.xyz',
+    phone: '0800 1234',
+    website: 'https://jobstreet-career.xyz/lowongan'
+  }
+};
+
+/* ---------- Elemen ---------- */
+const $ = (id) => document.getElementById(id);
+const inputEl = $('input');
+const analyzeBtn = $('analyzeBtn');
+const clearBtn = $('clearBtn');
+const exportBtn = $('exportBtn');
+const previewCard = $('previewCard');
+const previewEl = $('preview');
+
+let lastResult = null;
+let lastText = '';
+
+/* ---------- Utilitas ---------- */
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// beri titik potong alami pada alamat email/domain agar tidak terbelah di tengah kata
+function breakable(s) {
+  return escapeHtml(s).replace(/([@./:_-])/g, '$1<wbr>');
+}
+
+function updateCounts() {
+  const v = inputEl.value;
+  const words = v.trim() ? v.trim().split(/\s+/).length : 0;
+  $('charCount').textContent = v.length;
+  $('wordCount').textContent = words;
+  $('warnTxt').classList.toggle('on', v.length > 0 && words < 25);
+}
+
+function buildPreview(text) {
+  const ranges = [];
+  for (const rule of RULES) {
+    if (!rule.patterns) continue;
+    for (const re of rule.patterns) {
+      const g = new RegExp(re.source, 'gi');
+      let m;
+      let guard = 0;
+      while ((m = g.exec(text)) !== null && guard++ < 200) {
+        if (m[0].length > 0) ranges.push([m.index, m.index + m[0].length]);
+        if (g.lastIndex === m.index) g.lastIndex++;
+      }
+    }
+  }
+  if (!ranges.length) return '<span style="color:#6a788d">Tidak ada frasa mencurigakan yang bisa disorot.</span>';
+
+  ranges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged = [];
+  for (const r of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else merged.push([...r]);
+  }
+
+  let html = '', cursor = 0;
+  for (const [s, e] of merged) {
+    html += escapeHtml(text.slice(cursor, s));
+    html += '<mark>' + escapeHtml(text.slice(s, e)) + '</mark>';
+    cursor = e;
+  }
+  html += escapeHtml(text.slice(cursor));
+  return html;
+}
+
+/* ---------- Render ---------- */
+function render(res, text) {
+  const c = COLORS[res.verdict.key];
+
+  // skor
+  $('scoreEmpty').hidden = true;
+  $('scoreBody').hidden = false;
+  $('scoreBody').classList.remove('fade-in');
+  void $('scoreBody').offsetWidth;
+  $('scoreBody').classList.add('fade-in');
+
+  $('scoreBody').style.setProperty('--g', c);
+  const circumference = 364.4;
+  const offset = circumference * (1 - res.score / 100);
+  const fill = $('gaugeFill');
+  fill.style.strokeDashoffset = circumference;
+  requestAnimationFrame(() => { fill.style.strokeDashoffset = offset; });
+
+  let n = 0;
+  const target = res.score;
+  const numEl = $('scoreNum');
+  const t0 = performance.now();
+  const dur = 700;
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    numEl.textContent = Math.round(target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+    else numEl.textContent = target;
+  };
+  requestAnimationFrame(tick);
+
+  $('verdictTag').textContent = res.verdict.title;
+  $('verdictTitle').textContent = res.verdict.headline;
+  $('verdictDesc').textContent = res.verdict.desc;
+  $('statTotal').textContent = res.stats.total;
+  $('statCrit').textContent = res.stats.critical;
+  $('statPos').textContent = res.stats.positives;
+
+  // bar kategori
+  $('barsCard').hidden = res.categories.length === 0;
+  const bars = $('bars');
+  bars.innerHTML = '';
+  for (const cat of res.categories) {
+    const pct = Math.max(6, Math.round((cat.score / res.maxCat) * 100));
+    const color = cat.score >= 30 ? '#ff5f6d' : cat.score >= 16 ? '#ff8f45' : '#ffc247';
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-top"><span>${escapeHtml(cat.cat)}</span><em>${cat.count} indikator · ${cat.score} poin</em></div>
+      <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,${color},${color}aa)"></div></div>`;
+    bars.appendChild(row);
+    requestAnimationFrame(() => { row.querySelector('.bar-fill').style.width = pct + '%'; });
+  }
+
+  // temuan
+  $('findingsCard').hidden = false;
+  $('findingsHint').textContent = res.findings.length + ' indikator';
+  const ul = $('findings');
+  ul.innerHTML = '';
+  if (!res.findings.length) {
+    ul.innerHTML = '<li class="finding"><div class="f-why" style="margin-left:0">Tidak ada indikator yang terdeteksi. Tetap lakukan verifikasi manual.</div></li>';
+  }
+  for (const f of res.findings) {
+    const li = document.createElement('li');
+    li.className = 'finding sev-' + f.severity;
+    li.innerHTML = `
+      <div class="f-head">
+        <span class="dot"></span>
+        <h4>${escapeHtml(f.title)}</h4>
+        <span class="f-weight">+${f.weight}</span>
+      </div>
+      <div class="f-cat">${escapeHtml(f.cat)}</div>
+      <p class="f-why">${escapeHtml(f.why)}</p>
+      ${f.evidence ? `<div class="f-ev">“${escapeHtml(f.evidence)}”</div>` : ''}
+      <p class="f-fix"><b>Yang harus dilakukan:</b> ${escapeHtml(f.fix)}</p>`;
+    ul.appendChild(li);
+  }
+
+  // sinyal positif
+  if (res.positives.length) {
+    $('posCard').hidden = false;
+    const pl = $('positives');
+    pl.innerHTML = '';
+    for (const p of res.positives) {
+      const li = document.createElement('li');
+      li.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <span><b>${escapeHtml(p.label)}</b> <span style="color:#6a788d">(−${p.reduce} poin)</span></span>`;
+      pl.appendChild(li);
+    }
+  } else {
+    $('posCard').hidden = true;
+  }
+
+  // verifikasi kontak
+  renderIdentity(res.identity);
+
+  // sorotan
+  if (text && text.trim()) {
+    previewCard.hidden = false;
+    previewEl.innerHTML = buildPreview(text);
+  } else {
+    previewCard.hidden = true;
+  }
+
+  exportBtn.disabled = false;
+}
+
+function renderIdentity(id) {
+  const card = $('identityCard');
+  if (!id || !id.any) { card.hidden = true; return; }
+  card.hidden = false;
+
+  const auto = ['company', 'email', 'phone', 'website'].some(k => id[k] && id[k].source === 'teks');
+  $('identityHint').textContent = auto ? 'Sebagian terdeteksi otomatis dari teks' : 'Dari data yang Anda isi';
+
+  const LABELS = { company: 'Nama perusahaan', email: 'Email', phone: 'Nomor telepon', website: 'Situs web' };
+  const STATUS = { ok: 'Aman', warn: 'Perlu dicek', bad: 'Berisiko' };
+
+  const ul = $('idList');
+  ul.innerHTML = '';
+  ['company', 'email', 'phone', 'website'].forEach(key => {
+    const info = id[key];
+    if (!info) return;
+    const li = document.createElement('li');
+    li.className = 'id-row';
+    li.innerHTML = `
+      <span class="id-badge ${info.status}">${STATUS[info.status] || info.status}</span>
+      <div class="id-body">
+        <div class="lbl">${LABELS[key]}</div>
+        <div class="val">${breakable(info.value)}</div>
+        <div class="det">${escapeHtml(info.detail)}${info.source === 'teks' ? ' <em>· otomatis dari teks</em>' : ''}</div>
+      </div>`;
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- Aksi ---------- */
+function readContact() {
+  return {
+    company: $('fCompany').value,
+    email: $('fEmail').value,
+    phone: $('fPhone').value,
+    website: $('fWebsite').value
+  };
+}
+
+function hasContactData(c) {
+  return Object.keys(c).some(k => String(c[k] || '').trim());
+}
+
+function runAnalysis() {
+  const text = inputEl.value.trim();
+  const contact = readContact();
+
+  if (!text && !hasContactData(contact)) {
+    inputEl.focus();
+    inputEl.style.borderColor = '#ff5f6d';
+    inputEl.style.boxShadow = '0 0 0 3px rgba(255,95,109,.14)';
+    setTimeout(() => { inputEl.style.borderColor = ''; inputEl.style.boxShadow = ''; }, 1200);
+    return;
+  }
+
+  lastText = text;
+  lastResult = analyze(text, contact);
+  render(lastResult, text);
+  if (window.innerWidth < 1020) $('scoreCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildReport() {
+  const r = lastResult;
+  if (!r) return '';
+  const line = '─'.repeat(46);
+  const rows = [
+    'LAPORAN DETEKSI LOWONGAN KERJA PALSU',
+    line,
+    'Skor risiko   : ' + r.score + '/100',
+    'Kesimpulan    : ' + r.verdict.title + ' — ' + r.verdict.headline,
+    'Indikator     : ' + r.stats.total + ' (kritis: ' + r.stats.critical + ')',
+    'Sinyal positif: ' + r.stats.positives,
+    '',
+    'VERIFIKASI KONTAK:',
+    ...(() => {
+      const id = r.identity || {};
+      const L = { company: 'Perusahaan', email: 'Email      ', phone: 'Telepon    ', website: 'Situs      ' };
+      const S = { ok: 'AMAN', warn: 'DICEK', bad: 'RISIKO' };
+      const rows2 = ['company', 'email', 'phone', 'website']
+        .filter(k => id[k])
+        .map(k => `- ${L[k]}: ${id[k].value}  [${S[id[k].status] || id[k].status}]  ${id[k].detail}`);
+      return rows2.length ? rows2 : ['(tidak ada data kontak)'];
+    })(),
+    '',
+    'TEMUAN:',
+    ...(r.findings.length
+      ? r.findings.map((f, i) => `${i + 1}. [${f.cat} +${f.weight}] ${f.title}\n   Bukti: "${f.evidence || '-'}"\n   Saran: ${f.fix}`)
+      : ['(tidak ada indikator terdeteksi)']),
+    '',
+    'SINYAL POSITIF:',
+    ...(r.positives.length ? r.positives.map(p => `- ${p.label} (−${p.reduce})`) : ['(tidak ada)']),
+    '',
+    line,
+    'Catatan: hasil ini adalah penyaring awal berbasis aturan, bukan keputusan hukum.',
+    'Selalu verifikasi perusahaan lewat kanal resmi.',
+    'Dibuat: ' + new Date().toLocaleString('id-ID')
+  ];
+  return rows.join('\n');
+}
+
+analyzeBtn.addEventListener('click', runAnalysis);
+
+inputEl.addEventListener('input', updateCounts);
+inputEl.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runAnalysis(); }
+});
+
+clearBtn.addEventListener('click', () => {
+  inputEl.value = '';
+  ['fCompany', 'fEmail', 'fPhone', 'fWebsite'].forEach(id => { $(id).value = ''; });
+  updateCounts();
+  lastResult = null; lastText = '';
+  exportBtn.disabled = true;
+  $('scoreEmpty').hidden = false;
+  $('scoreBody').hidden = true;
+  $('barsCard').hidden = true;
+  $('findingsCard').hidden = true;
+  $('posCard').hidden = true;
+  $('identityCard').hidden = true;
+  previewCard.hidden = true;
+  $('gaugeFill').style.strokeDashoffset = 364.4;
+  inputEl.focus();
+});
+
+function fillContact(data) {
+  const d = data || {};
+  $('fCompany').value = d.company || '';
+  $('fEmail').value = d.email || '';
+  $('fPhone').value = d.phone || '';
+  $('fWebsite').value = d.website || '';
+}
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const key = chip.dataset.sample;
+    inputEl.value = SAMPLES[key] || '';
+    fillContact(SAMPLE_CONTACTS[key]);
+    if (SAMPLE_CONTACTS[key] && Object.keys(SAMPLE_CONTACTS[key]).length) {
+      setContactOpen(true);
+    }
+    updateCounts();
+    runAnalysis();
+  });
+});
+
+/* ---------- Panel kontak ---------- */
+function setContactOpen(open) {
+  const btn = $('contactToggle');
+  const fields = $('contactFields');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  fields.hidden = !open;
+}
+
+$('contactToggle').addEventListener('click', () => {
+  setContactOpen($('contactToggle').getAttribute('aria-expanded') !== 'true');
+});
+
+['fCompany', 'fEmail', 'fPhone', 'fWebsite'].forEach(id => {
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); runAnalysis(); }
+  });
+});
+
+exportBtn.addEventListener('click', () => {
+  const report = buildReport();
+  if (!report) return;
+  download('laporan-deteksi-lowongan.txt', report, 'text/plain;charset=utf-8');
+});
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type: type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* =========================================================
+   Mode batch
+   ========================================================= */
+const batchInput = $('batchInput');
+let batchResults = null;
+let batchSortDesc = true;
+
+function setMode(mode) {
+  const single = mode === 'single';
+  $('paneSingle').hidden = !single;
+  $('paneBatch').hidden = single;
+  $('tabSingle').classList.toggle('active', single);
+  $('tabBatch').classList.toggle('active', !single);
+  $('tabSingle').setAttribute('aria-selected', single ? 'true' : 'false');
+  $('tabBatch').setAttribute('aria-selected', single ? 'false' : 'true');
+}
+
+function updateBatchCount() {
+  const n = splitPostings(batchInput.value).length;
+  $('batchCount').textContent = n;
+  $('batchWarn').classList.toggle('on', n > 50);
+}
+
+function runBatch() {
+  const items = splitPostings(batchInput.value);
+  if (!items.length) {
+    batchInput.focus();
+    batchInput.style.borderColor = '#ff5f6d';
+    batchInput.style.boxShadow = '0 0 0 3px rgba(255,95,109,.14)';
+    setTimeout(() => { batchInput.style.borderColor = ''; batchInput.style.boxShadow = ''; }, 1200);
+    return;
+  }
+  const capped = items.slice(0, 50);
+  batchResults = capped.map((t, i) => ({ n: i + 1, text: t, res: analyze(t, {}) }));
+  $('batchSection').hidden = false;
+  $('batchExport').disabled = false;
+  renderBatch();
+  $('batchSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderBatch() {
+  const counts = { low: 0, waspada: 0, tinggi: 0, bahaya: 0 };
+  batchResults.forEach(r => { counts[r.res.verdict.key] += 1; });
+  const avg = Math.round(batchResults.reduce((s, r) => s + r.res.score, 0) / batchResults.length);
+
+  $('batchSummary').innerHTML = [
+    `<div class="bs"><b>${batchResults.length}</b><span>Lowongan</span></div>`,
+    `<div class="bs t-bahaya"><b>${counts.bahaya}</b><span>Sangat berbahaya</span></div>`,
+    `<div class="bs t-tinggi"><b>${counts.tinggi}</b><span>Risiko tinggi</span></div>`,
+    `<div class="bs t-waspada"><b>${counts.waspada}</b><span>Perlu waspada</span></div>`,
+    `<div class="bs t-low"><b>${counts.low}</b><span>Risiko rendah</span></div>`,
+    `<div class="bs"><b>${avg}</b><span>Rata-rata skor</span></div>`
+  ].join('');
+
+  const list = batchResults.slice();
+  if (batchSortDesc) list.sort((a, b) => b.res.score - a.res.score);
+
+  const tb = $('batchBody');
+  tb.innerHTML = '';
+  list.forEach(r => {
+    const c = COLORS[r.res.verdict.key];
+    const top = r.res.findings[0];
+    const tr = document.createElement('tr');
+    tr.className = 'row';
+    tr.innerHTML = `
+      <td class="b-num">${r.n}</td>
+      <td><div class="b-snip">${escapeHtml(snippetOf(r.text))}</div></td>
+      <td>
+        <div class="score-cell">
+          <span class="score-num" style="color:${c}">${r.res.score}</span>
+          <span class="score-track"><span class="score-fill" style="width:${r.res.score}%;background:${c}"></span></span>
+        </div>
+      </td>
+      <td><span class="vbadge v-${r.res.verdict.key}">${r.res.verdict.title}</span></td>
+      <td><div class="b-top">${top ? escapeHtml(top.title) : '—'}</div></td>
+      <td style="text-align:right"><button class="btn btn-ghost btn-xs">Lihat</button></td>`;
+    tr.addEventListener('click', () => openInSingle(r.n));
+    tb.appendChild(tr);
+  });
+
+  $('batchSort').textContent = batchSortDesc ? 'Urutkan: skor tertinggi' : 'Urutkan: nomor asli';
+}
+
+function openInSingle(n) {
+  const item = batchResults && batchResults.find(r => r.n === n);
+  if (!item) return;
+  setMode('single');
+  fillContact({});
+  inputEl.value = item.text;
+  updateCounts();
+  $('fromBatch').hidden = false;
+  $('fromBatchText').textContent = `Menampilkan lowongan #${n} dari ${batchResults.length} hasil batch`;
+  lastText = item.text;
+  lastResult = item.res;
+  render(item.res, item.text);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => setMode(tab.dataset.mode));
+});
+
+batchInput.addEventListener('input', updateBatchCount);
+batchInput.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runBatch(); }
+});
+
+$('batchRun').addEventListener('click', runBatch);
+$('batchSort').addEventListener('click', () => { batchSortDesc = !batchSortDesc; renderBatch(); });
+
+$('batchSample').addEventListener('click', () => {
+  batchInput.value = [SAMPLES.fake, SAMPLES.safe, SAMPLES.trap, SAMPLES.gray].join('\n\n---\n\n');
+  updateBatchCount();
+  runBatch();
+});
+
+$('batchClear').addEventListener('click', () => {
+  batchInput.value = '';
+  batchResults = null;
+  updateBatchCount();
+  $('batchSection').hidden = true;
+  $('batchExport').disabled = true;
+  batchInput.focus();
+});
+
+$('backToBatch').addEventListener('click', () => {
+  if (!batchResults) return;
+  setMode('batch');
+  $('batchSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+$('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = String(reader.result || '');
+    const items = /\.csv$/i.test(file.name) ? csvToPostings(content) : splitPostings(content);
+    batchInput.value = items.join('\n\n---\n\n');
+    updateBatchCount();
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+$('batchExport').addEventListener('click', () => {
+  if (!batchResults) return;
+  const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['No', 'Cuplikan', 'Skor', 'Tingkat', 'Jumlah indikator', 'Temuan terberat', 'Saran'];
+  const lines = [head.map(esc).join(',')];
+  batchResults.forEach(r => {
+    const top = r.res.findings[0];
+    lines.push([
+      r.n, snippetOf(r.text), r.res.score, r.res.verdict.title, r.res.findings.length,
+      top ? top.title : '-', top ? top.fix : '-'
+    ].map(esc).join(','));
+  });
+  download('hasil-analisis-batch.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+});
+
+updateCounts();
+updateBatchCount();
+</script>
+</body>
+</html>
